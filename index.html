@@ -18,7 +18,7 @@
 <body>
 
 <p class="notice">
-  Copyright © 2026 the Contributors to the RecordWeb Ontology Specification,
+  Copyright &copy; 2026 the Contributors to the RecordWeb Ontology Specification,
   published by the W3C RecordWeb Community Group under the
   <a href="https://www.w3.org/community/about/process/cla-deed/">W3C Community
   Contributor License Agreement (CLA)</a>. A human-readable summary is available.
@@ -26,7 +26,7 @@
 
 <h1>RecordWeb Ontology (RWO)</h1>
 <p><strong>Namespace:</strong> <code>https://w3id.org/recordweb/ontology#</code></p>
-<p><strong>Version:</strong> 0.1.0 &middot;
+<p><strong>Version:</strong> 0.2.0 &middot;
   <strong>Status:</strong> Draft &middot;
   <a href="ontology.ttl">Turtle source</a></p>
 
@@ -34,50 +34,114 @@
   RWO defines the RDF/OWL vocabulary used for semantic interoperability of the
   <a href="https://recordweb.github.io/rwp/">RecordWeb Protocol (RWP)</a> and the
   <a href="https://recordweb.github.io/rwc/">RecordWeb Concept (RWC)</a>.
-  The central class <code>rw:Record</code> is a specialization of
+  The central class <code>rwo:Record</code> is a specialization of
   <a href="https://www.w3.org/TR/prov-o/#Entity"><code>prov:Entity</code></a>
   from the W3C PROV-O ontology.
 </p>
 
 <h2>Namespace prefix</h2>
-<pre>@prefix rw:   &lt;https://w3id.org/recordweb/ontology#&gt; .
+<pre>@prefix rwo:  &lt;https://w3id.org/recordweb/ontology#&gt; .
 @prefix prov: &lt;http://www.w3.org/ns/prov#&gt; .</pre>
 
-<h2>Classes</h2>
+<p>
+  The terms <code>recordEndpoint</code>, <code>currentVersionHash</code>,
+  <code>previousVersionHash</code> and the three RWP service types are used by the
+  RWP JSON-LD context
+  (<code>https://w3id.org/recordweb/contexts/v1</code>) for DID documents.
+</p>
+
+<h2>Record classes</h2>
 <table>
-  <tr><th>Term</th><th>Label</th><th>Description</th></tr>
-  <tr><td><code>rw:Record</code></td><td>Record</td><td>Specialization of prov:Entity; the primary term of RWP.</td></tr>
-  <tr><td><code>rw:RecordState</code></td><td>Record State</td><td>Lifecycle state of a Record.</td></tr>
-  <tr><td><code>rw:RecordType</code></td><td>Record Type</td><td>Type classification of a Record.</td></tr>
-  <tr><td><code>rw:Schema</code></td><td>Schema</td><td>Schema governing a Record's payload structure.</td></tr>
-  <tr><td><code>rw:IntegrityEvidence</code></td><td>Integrity Evidence</td><td>Evidence that a Record has not been altered.</td></tr>
+  <tr><th>Term</th><th>Label</th><th>Subclass of</th><th>Description</th></tr>
+  <tr id="Record"><td><code>rwo:Record</code></td><td>Record</td><td><code>prov:Entity</code></td><td>A Record as defined by ISO 15489-1, clause 3.14, and specialized for the RecordWeb Protocol (RWP). A Record consists of identity, metadata, payload and integrity (RWP 2.1).</td></tr>
+  <tr id="InformationRecord"><td><code>rwo:InformationRecord</code></td><td>Information Record</td><td><code>rwo:Record</code></td><td>A Record whose primary purpose is to define or document a specific information object (RWP 8.2).</td></tr>
+  <tr id="RelationRecord"><td><code>rwo:RelationRecord</code></td><td>Relation Record</td><td><code>rwo:Record</code></td><td>A Record whose primary purpose is to establish, preserve and make provable a meaningful relationship between Records (RWP 8.2).</td></tr>
+  <tr id="AgentRecord"><td><code>rwo:AgentRecord</code></td><td>Agent Record</td><td><code>rwo:Record</code></td><td>A Record whose primary purpose is to identify an entity that bears responsibility for a Record (RWP 8.2, 12).</td></tr>
+  <tr id="SystemRecord"><td><code>rwo:SystemRecord</code></td><td>System Record</td><td><code>rwo:Record</code></td><td>A Record whose primary purpose is to define, document or prove a RecordWeb system rule, operation or capability (RWP 8.2).</td></tr>
+  <tr id="CaseRecord"><td><code>rwo:CaseRecord</code></td><td>Case Record</td><td><code>rwo:RelationRecord</code></td><td>A RelationRecord that links Records that belong together. It is not a container and does not contain the content of the linked Records (RWP 9).</td></tr>
+  <tr id="AssertionRecord"><td><code>rwo:AssertionRecord</code></td><td>Assertion Record</td><td><code>rwo:RelationRecord</code></td><td>A RelationRecord that preserves an attributable assertion that a subject stands in a relationship, identified by a predicate, to an object (RWP 10).</td></tr>
+  <tr id="StatusAssertion"><td><code>rwo:StatusAssertion</code></td><td>Status Assertion</td><td><code>rwo:AssertionRecord</code></td><td>An AssertionRecord that asserts the status of a Record, a Version or a verification method from a point in time (RWP 11).</td></tr>
+  <tr id="SchemaRecord"><td><code>rwo:SchemaRecord</code></td><td>Schema Record</td><td><code>rwo:SystemRecord</code></td><td>A SystemRecord that defines a Record type (RWP 13).</td></tr>
+  <tr id="DeletionRecord"><td><code>rwo:DeletionRecord</code></td><td>Deletion Record</td><td><code>rwo:SystemRecord</code></td><td>A SystemRecord that preserves the execution of a deletion together with its legal basis (RWP 14).</td></tr>
+  <tr id="ConformanceRecord"><td><code>rwo:ConformanceRecord</code></td><td>Conformance Record</td><td><code>rwo:SystemRecord</code></td><td>A SystemRecord that preserves an attestation concerning an identifiable implementation version (RWP 15.5).</td></tr>
+  <tr id="MergeRecord"><td><code>rwo:MergeRecord</code></td><td>Merge Record</td><td><code>rwo:SystemRecord</code></td><td>A SystemRecord documenting a merge of Versions. Reserved: not yet specified in RWP (RWP 6.8.5, 8.2).</td></tr>
+  <tr id="MigrationRecord"><td><code>rwo:MigrationRecord</code></td><td>Migration Record</td><td><code>rwo:SystemRecord</code></td><td>A SystemRecord documenting a migration. Reserved: not yet specified in RWP (RWP 8.2).</td></tr>
 </table>
 
-<h2>Properties</h2>
+<h2>Structure classes</h2>
+<table>
+  <tr><th>Term</th><th>Label</th><th>Subclass of</th><th>Description</th></tr>
+  <tr id="Version"><td><code>rwo:Version</code></td><td>Version</td><td><code>prov:Entity</code></td><td>One immutable, versioned materialisation of a Record, identified by its versionHash (RWP 6.1).</td></tr>
+  <tr id="Representation"><td><code>rwo:Representation</code></td><td>Representation</td><td>&ndash;</td><td>One material form of the Content of a Version (RWP 6.2).</td></tr>
+  <tr id="RecordState"><td><code>rwo:RecordState</code></td><td>Record State</td><td>&ndash;</td><td>The lifecycle state of a Version, for example draft or finalized (RWP 6.7).</td></tr>
+  <tr id="RecordType"><td><code>rwo:RecordType</code></td><td>Record Type</td><td>&ndash;</td><td>The type classification of a Record, defined by a SchemaRecord (RWP 8).</td></tr>
+  <tr id="Schema"><td><code>rwo:Schema</code></td><td>Schema</td><td>&ndash;</td><td>The schema that governs the structure of a Record&#x27;s payload.</td></tr>
+  <tr id="IntegrityEvidence"><td><code>rwo:IntegrityEvidence</code></td><td>Integrity Evidence</td><td>&ndash;</td><td>Evidence (for example a hash or a cryptographic proof) that a Record has not been altered, as required by RWP.</td></tr>
+  <tr id="Transit"><td><code>rwo:Transit</code></td><td>Transit</td><td>&ndash;</td><td>The direction of a Record relative to the namespace in which it is created (RWP 5.1.1).</td></tr>
+  <tr id="Status"><td><code>rwo:Status</code></td><td>Status</td><td>&ndash;</td><td>A status that can be asserted for a Record, a Version or a verification method (RWP 11.4).</td></tr>
+</table>
+
+<h2>DID document service types</h2>
+<table>
+  <tr><th>Term</th><th>Label</th><th>Subclass of</th><th>Description</th></tr>
+  <tr id="RWPPublicRecordAccess"><td><code>rwo:RWPPublicRecordAccess</code></td><td>RWP public record access</td><td>&ndash;</td><td>DID document service type. Endpoint returning a restricted or public view of the Record for requesters without full access rights (RWP 3.5).</td></tr>
+  <tr id="RWPRecordReferrers"><td><code>rwo:RWPRecordReferrers</code></td><td>RWP record referrers</td><td>&ndash;</td><td>DID document service type. Endpoint returning all finalised RelationRecords (CaseRecord and AssertionRecord) referring to this Record within the same namespace (RWP 3.5).</td></tr>
+  <tr id="RWPFunctionRegistry"><td><code>rwo:RWPFunctionRegistry</code></td><td>RWP function registry</td><td>&ndash;</td><td>DID document service type. Endpoint returning a machine-readable list of the functions supported for the Record, derived from the capabilities of its SchemaRecord (RWP 3.5).</td></tr>
+</table>
+
+<h2>Individuals</h2>
+<table>
+  <tr><th>Term</th><th>Type</th><th>Description</th></tr>
+  <tr id="draft"><td><code>rwo:draft</code></td><td><code>rwo:RecordState</code></td><td>State of a Version that is being processed. Content may change; not linkable by a Hard Link (RWP 6.7.1).</td></tr>
+  <tr id="finalized"><td><code>rwo:finalized</code></td><td><code>rwo:RecordState</code></td><td>State of a Version whose content is cryptographically secured and immutable (RWP 6.7.1).</td></tr>
+  <tr id="incoming"><td><code>rwo:incoming</code></td><td><code>rwo:Transit</code></td><td>The Record was created in this namespace upon receipt of information that originates outside the namespace (RWP 5.1.1).</td></tr>
+  <tr id="internal"><td><code>rwo:internal</code></td><td><code>rwo:Transit</code></td><td>The Record is intended for use within the namespace (RWP 5.1.1).</td></tr>
+  <tr id="outgoing"><td><code>rwo:outgoing</code></td><td><code>rwo:Transit</code></td><td>The Record is intended to leave the namespace (RWP 5.1.1).</td></tr>
+  <tr id="revoked"><td><code>rwo:revoked</code></td><td><code>rwo:Status</code></td><td>The subject MUST NOT be relied upon from effectiveAt. Final within its scope (RWP 11.4).</td></tr>
+  <tr id="suspended"><td><code>rwo:suspended</code></td><td><code>rwo:Status</code></td><td>The subject MUST NOT be relied upon from effectiveAt until reinstated (RWP 11.4).</td></tr>
+  <tr id="reinstated"><td><code>rwo:reinstated</code></td><td><code>rwo:Status</code></td><td>Ends a suspension. Valid only if a suspended assertion with the same subject and scope exists (RWP 11.4).</td></tr>
+</table>
+
+<h2>Object properties</h2>
 <table>
   <tr><th>Term</th><th>Domain</th><th>Range</th><th>Description</th></tr>
-  <tr><td><code>rw:identity</code></td><td>rw:Record</td><td>xsd:string</td><td>Unique identifier of a Record.</td></tr>
-  <tr><td><code>rw:version</code></td><td>rw:Record</td><td>xsd:string</td><td>Version identifier of a Record.</td></tr>
-  <tr><td><code>rw:hasPayload</code></td><td>rw:Record</td><td>&mdash;</td><td>Relates a Record to its payload resource.</td></tr>
-  <tr><td><code>rw:hasSchema</code></td><td>rw:Record</td><td>rw:Schema</td><td>Relates a Record to its Schema.</td></tr>
-  <tr><td><code>rw:hasState</code></td><td>rw:Record</td><td>rw:RecordState</td><td>Relates a Record to its RecordState.</td></tr>
-  <tr><td><code>rw:hasType</code></td><td>rw:Record</td><td>rw:RecordType</td><td>Relates a Record to its RecordType.</td></tr>
-  <tr><td><code>rw:hasIntegrityEvidence</code></td><td>rw:Record</td><td>rw:IntegrityEvidence</td><td>Relates a Record to its IntegrityEvidence.</td></tr>
+  <tr id="hasPayload"><td><code>rwo:hasPayload</code></td><td><code>rwo:Record</code></td><td>&ndash;</td><td>Relates a Record to its payload resource.</td></tr>
+  <tr id="hasVersion"><td><code>rwo:hasVersion</code></td><td><code>rwo:Record</code></td><td><code>rwo:Version</code></td><td>Relates a Record to a Version contained in its payload (RWP 6.1).</td></tr>
+  <tr id="hasParent"><td><code>rwo:hasParent</code></td><td><code>rwo:Version</code></td><td><code>rwo:Version</code></td><td>Relates a Version to a predecessor Version of the same Record. Corresponds to the parents field and forms the version graph (RWP 6.8).</td></tr>
+  <tr id="hasRepresentation"><td><code>rwo:hasRepresentation</code></td><td><code>rwo:Version</code></td><td><code>rwo:Representation</code></td><td>Relates a Version to one of its Representations (RWP 6.2).</td></tr>
+  <tr id="hasSchema"><td><code>rwo:hasSchema</code></td><td><code>rwo:Record</code></td><td><code>rwo:Schema</code></td><td>Relates a Record to the Schema governing its payload structure.</td></tr>
+  <tr id="hasState"><td><code>rwo:hasState</code></td><td><code>rwo:Record</code> or <code>rwo:Version</code></td><td><code>rwo:RecordState</code></td><td>Relates a Record or a Version to its current RecordState. In RWP the state is carried by the Version (RWP 6.7.1).</td></tr>
+  <tr id="hasType"><td><code>rwo:hasType</code></td><td><code>rwo:Record</code></td><td><code>rwo:RecordType</code></td><td>Relates a Record to its RecordType.</td></tr>
+  <tr id="hasIntegrityEvidence"><td><code>rwo:hasIntegrityEvidence</code></td><td><code>rwo:Record</code></td><td><code>rwo:IntegrityEvidence</code></td><td>Relates a Record to the IntegrityEvidence required by RWP.</td></tr>
+  <tr id="hasStatus"><td><code>rwo:hasStatus</code></td><td>&ndash;</td><td><code>rwo:Status</code></td><td>The subject (a Record, a Version or a verification method) has the status given by the object from the effective time of the assertion. PROV-O offers no matching predicate (RWP 11.3).</td></tr>
+  <tr id="transit"><td><code>rwo:transit</code></td><td><code>rwo:Record</code></td><td><code>rwo:Transit</code></td><td>The direction of a Record relative to its namespace (metadata.core.transit, RWP 5.1).</td></tr>
+  <tr id="owner"><td><code>rwo:owner</code></td><td><code>rwo:Record</code></td><td><code>rwo:AgentRecord</code></td><td>The person or organisational unit currently responsible for the Record, identified by an AgentRecord (metadata.governance.owner, RWP 5.2).</td></tr>
+  <tr id="retentionPolicy"><td><code>rwo:retentionPolicy</code></td><td><code>rwo:Record</code></td><td>&ndash;</td><td>Reference to a retention rule (metadata.governance.retentionPolicy, RWP 5.2).</td></tr>
 </table>
 
-<h2>Example</h2>
-<pre>&lt;https://example.org/records/123&gt;
-    a rw:Record, prov:Entity ;
-    rw:identity "123" ;
-    rw:version "1" ;
-    rw:hasPayload &lt;https://example.org/records/123/payload&gt; .</pre>
+<h2>Object properties (DID document)</h2>
+<table>
+  <tr><th>Term</th><th>Domain</th><th>Range</th><th>Description</th></tr>
+  <tr id="recordEndpoint"><td><code>rwo:recordEndpoint</code></td><td>&ndash;</td><td>&ndash;</td><td>URL at which the Record can be retrieved. Together with the Record DID it forms the full URL of the Record. Used in DID documents (RWP 3.1).</td></tr>
+</table>
 
-<h2>Related documents</h2>
-<ul>
-  <li><a href="https://recordweb.github.io/rwp/">RecordWeb Protocol (RWP)</a> &mdash; normative specification</li>
-  <li><a href="https://recordweb.github.io/rwc/">RecordWeb Concept (RWC)</a> &mdash; Community Group Report</li>
-  <li><a href="https://github.com/recordweb/ontology">RecordWeb Ontology (RWO) source repository</a></li>
-</ul>
+<h2>Datatype properties</h2>
+<table>
+  <tr><th>Term</th><th>Domain</th><th>Range</th><th>Description</th></tr>
+  <tr id="identity"><td><code>rwo:identity</code></td><td><code>rwo:Record</code></td><td><code>xsd:string</code></td><td>The unique identifier (DID) of a Record as required by RWP.</td></tr>
+  <tr id="version"><td><code>rwo:version</code></td><td><code>rwo:Record</code></td><td><code>xsd:string</code></td><td>Version identifier of a Record.</td></tr>
+  <tr id="recordHash"><td><code>rwo:recordHash</code></td><td><code>rwo:Record</code></td><td><code>xsd:string</code></td><td>SHA-256 hash over did, metadata and payload of a Record (RWP 7.2).</td></tr>
+  <tr id="versionHash"><td><code>rwo:versionHash</code></td><td><code>rwo:Version</code></td><td><code>xsd:string</code></td><td>SHA-256 hash identifying a Version (RWP 7.3).</td></tr>
+  <tr id="contentHash"><td><code>rwo:contentHash</code></td><td><code>rwo:Representation</code></td><td><code>xsd:string</code></td><td>SHA-256 hash over a Representation, calculated over format, content, primary and role (RWP 7.4).</td></tr>
+  <tr id="classification"><td><code>rwo:classification</code></td><td><code>rwo:Record</code></td><td><code>xsd:string</code></td><td>Protection level of a Record per the organisation&#x27;s internal scheme (metadata.governance.classification, RWP 5.2).</td></tr>
+</table>
+
+<h2>Datatype properties (DID document)</h2>
+<table>
+  <tr><th>Term</th><th>Domain</th><th>Range</th><th>Description</th></tr>
+  <tr id="currentVersionHash"><td><code>rwo:currentVersionHash</code></td><td>&ndash;</td><td><code>xsd:string</code></td><td>versionHash of the current finalised Record version. Used in DID documents (RWP 3.1).</td></tr>
+  <tr id="previousVersionHash"><td><code>rwo:previousVersionHash</code></td><td>&ndash;</td><td><code>xsd:string</code></td><td>versionHash of the preceding DID document version. Used in DID documents (RWP 3.1).</td></tr>
+</table>
 
 </body>
 </html>

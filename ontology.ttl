@@ -3,7 +3,7 @@
 @prefix prov:    <http://www.w3.org/ns/prov#> .
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix rw:      <https://w3id.org/recordweb/ontology#> .
+@prefix rwo:     <https://w3id.org/recordweb/ontology#> .
 @prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
 
 #################################################################
@@ -20,104 +20,404 @@
     dcterms:references
         <https://recordweb.github.io/rwp/> ,
         <https://recordweb.github.io/rwc/> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionInfo "0.2.0" ;
     rdfs:seeAlso <https://www.w3.org/TR/prov-o/> .
 
 #################################################################
-# Classes
+# Record classes
 #################################################################
 
-rw:Record
+rwo:Record
     a owl:Class ;
     rdfs:label "Record"@en ;
-    rdfs:comment
-        "A Record as defined by [ISO 15489-1], clause 3.14, and specialized for the RecordWeb Protocol (RWP). A Record MUST have identity, structure, payload, type, schema, state, version and integrity evidence as required by RWP."@en ;
+    rdfs:comment "A Record as defined by ISO 15489-1, clause 3.14, and specialized for the RecordWeb Protocol (RWP). A Record consists of identity, metadata, payload and integrity (RWP 2.1)."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:RecordState
+rwo:InformationRecord
+    a owl:Class ;
+    rdfs:label "Information Record"@en ;
+    rdfs:comment "A Record whose primary purpose is to define or document a specific information object (RWP 8.2)."@en ;
+    rdfs:subClassOf rwo:Record ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:RelationRecord
+    a owl:Class ;
+    rdfs:label "Relation Record"@en ;
+    rdfs:comment "A Record whose primary purpose is to establish, preserve and make provable a meaningful relationship between Records (RWP 8.2)."@en ;
+    rdfs:subClassOf rwo:Record ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:AgentRecord
+    a owl:Class ;
+    rdfs:label "Agent Record"@en ;
+    rdfs:comment "A Record whose primary purpose is to identify an entity that bears responsibility for a Record (RWP 8.2, 12)."@en ;
+    rdfs:subClassOf rwo:Record ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:SystemRecord
+    a owl:Class ;
+    rdfs:label "System Record"@en ;
+    rdfs:comment "A Record whose primary purpose is to define, document or prove a RecordWeb system rule, operation or capability (RWP 8.2)."@en ;
+    rdfs:subClassOf rwo:Record ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:CaseRecord
+    a owl:Class ;
+    rdfs:label "Case Record"@en ;
+    rdfs:comment "A RelationRecord that links Records that belong together. It is not a container and does not contain the content of the linked Records (RWP 9)."@en ;
+    rdfs:subClassOf rwo:RelationRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:AssertionRecord
+    a owl:Class ;
+    rdfs:label "Assertion Record"@en ;
+    rdfs:comment "A RelationRecord that preserves an attributable assertion that a subject stands in a relationship, identified by a predicate, to an object (RWP 10)."@en ;
+    rdfs:subClassOf rwo:RelationRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:StatusAssertion
+    a owl:Class ;
+    rdfs:label "Status Assertion"@en ;
+    rdfs:comment "An AssertionRecord that asserts the status of a Record, a Version or a verification method from a point in time (RWP 11)."@en ;
+    rdfs:subClassOf rwo:AssertionRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:SchemaRecord
+    a owl:Class ;
+    rdfs:label "Schema Record"@en ;
+    rdfs:comment "A SystemRecord that defines a Record type (RWP 13)."@en ;
+    rdfs:subClassOf rwo:SystemRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:DeletionRecord
+    a owl:Class ;
+    rdfs:label "Deletion Record"@en ;
+    rdfs:comment "A SystemRecord that preserves the execution of a deletion together with its legal basis (RWP 14)."@en ;
+    rdfs:subClassOf rwo:SystemRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:ConformanceRecord
+    a owl:Class ;
+    rdfs:label "Conformance Record"@en ;
+    rdfs:comment "A SystemRecord that preserves an attestation concerning an identifiable implementation version (RWP 15.5)."@en ;
+    rdfs:subClassOf rwo:SystemRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:MergeRecord
+    a owl:Class ;
+    rdfs:label "Merge Record"@en ;
+    rdfs:comment "A SystemRecord documenting a merge of Versions. Reserved: not yet specified in RWP (RWP 6.8.5, 8.2)."@en ;
+    rdfs:subClassOf rwo:SystemRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:MigrationRecord
+    a owl:Class ;
+    rdfs:label "Migration Record"@en ;
+    rdfs:comment "A SystemRecord documenting a migration. Reserved: not yet specified in RWP (RWP 8.2)."@en ;
+    rdfs:subClassOf rwo:SystemRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+#################################################################
+# Structure classes
+#################################################################
+
+rwo:Version
+    a owl:Class ;
+    rdfs:label "Version"@en ;
+    rdfs:comment "One immutable, versioned materialisation of a Record, identified by its versionHash (RWP 6.1)."@en ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:Representation
+    a owl:Class ;
+    rdfs:label "Representation"@en ;
+    rdfs:comment "One material form of the Content of a Version (RWP 6.2)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:RecordState
     a owl:Class ;
     rdfs:label "Record State"@en ;
-    rdfs:comment "The lifecycle state of a Record (e.g. draft, finlized)."@en ;
+    rdfs:comment "The lifecycle state of a Version, for example draft or finalized (RWP 6.7)."@en ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:RecordType
+rwo:RecordType
     a owl:Class ;
     rdfs:label "Record Type"@en ;
-    rdfs:comment "The type classification of a Record as defined by RWP."@en ;
+    rdfs:comment "The type classification of a Record, defined by a SchemaRecord (RWP 8)."@en ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:Schema
+rwo:Schema
     a owl:Class ;
     rdfs:label "Schema"@en ;
     rdfs:comment "The schema that governs the structure of a Record's payload."@en ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:IntegrityEvidence
+rwo:IntegrityEvidence
     a owl:Class ;
     rdfs:label "Integrity Evidence"@en ;
-    rdfs:comment "Evidence (e.g. cryptographic proof) that a Record has not been altered, as required by RWP."@en ;
+    rdfs:comment "Evidence (for example a hash or a cryptographic proof) that a Record has not been altered, as required by RWP."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:Transit
+    a owl:Class ;
+    rdfs:label "Transit"@en ;
+    rdfs:comment "The direction of a Record relative to the namespace in which it is created (RWP 5.1.1)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:Status
+    a owl:Class ;
+    rdfs:label "Status"@en ;
+    rdfs:comment "A status that can be asserted for a Record, a Version or a verification method (RWP 11.4)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+#################################################################
+# DID document service types
+#################################################################
+
+rwo:RWPPublicRecordAccess
+    a owl:Class ;
+    rdfs:label "RWP public record access"@en ;
+    rdfs:comment "DID document service type. Endpoint returning a restricted or public view of the Record for requesters without full access rights (RWP 3.5)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:RWPRecordReferrers
+    a owl:Class ;
+    rdfs:label "RWP record referrers"@en ;
+    rdfs:comment "DID document service type. Endpoint returning all finalised RelationRecords (CaseRecord and AssertionRecord) referring to this Record within the same namespace (RWP 3.5)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:RWPFunctionRegistry
+    a owl:Class ;
+    rdfs:label "RWP function registry"@en ;
+    rdfs:comment "DID document service type. Endpoint returning a machine-readable list of the functions supported for the Record, derived from the capabilities of its SchemaRecord (RWP 3.5)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+#################################################################
+# Individuals
+#################################################################
+
+rwo:draft
+    a owl:NamedIndividual , rwo:RecordState ;
+    rdfs:label "draft"@en ;
+    rdfs:comment "State of a Version that is being processed. Content may change; not linkable by a Hard Link (RWP 6.7.1)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:finalized
+    a owl:NamedIndividual , rwo:RecordState ;
+    rdfs:label "finalized"@en ;
+    rdfs:comment "State of a Version whose content is cryptographically secured and immutable (RWP 6.7.1)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:incoming
+    a owl:NamedIndividual , rwo:Transit ;
+    rdfs:label "incoming"@en ;
+    rdfs:comment "The Record was created in this namespace upon receipt of information that originates outside the namespace (RWP 5.1.1)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:internal
+    a owl:NamedIndividual , rwo:Transit ;
+    rdfs:label "internal"@en ;
+    rdfs:comment "The Record is intended for use within the namespace (RWP 5.1.1)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:outgoing
+    a owl:NamedIndividual , rwo:Transit ;
+    rdfs:label "outgoing"@en ;
+    rdfs:comment "The Record is intended to leave the namespace (RWP 5.1.1)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:revoked
+    a owl:NamedIndividual , rwo:Status ;
+    rdfs:label "revoked"@en ;
+    rdfs:comment "The subject MUST NOT be relied upon from effectiveAt. Final within its scope (RWP 11.4)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:suspended
+    a owl:NamedIndividual , rwo:Status ;
+    rdfs:label "suspended"@en ;
+    rdfs:comment "The subject MUST NOT be relied upon from effectiveAt until reinstated (RWP 11.4)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:reinstated
+    a owl:NamedIndividual , rwo:Status ;
+    rdfs:label "reinstated"@en ;
+    rdfs:comment "Ends a suspension. Valid only if a suspended assertion with the same subject and scope exists (RWP 11.4)."@en ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
 #################################################################
 # Object properties
 #################################################################
 
-rw:hasPayload
+rwo:hasPayload
     a owl:ObjectProperty ;
     rdfs:label "has payload"@en ;
     rdfs:comment "Relates a Record to its payload resource."@en ;
-    rdfs:domain rw:Record ;
+    rdfs:domain rwo:Record ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:hasSchema
+rwo:hasVersion
+    a owl:ObjectProperty ;
+    rdfs:label "has version"@en ;
+    rdfs:comment "Relates a Record to a Version contained in its payload (RWP 6.1)."@en ;
+    rdfs:domain rwo:Record ;
+    rdfs:range rwo:Version ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:hasParent
+    a owl:ObjectProperty ;
+    rdfs:label "has parent"@en ;
+    rdfs:comment "Relates a Version to a predecessor Version of the same Record. Corresponds to the parents field and forms the version graph (RWP 6.8)."@en ;
+    rdfs:domain rwo:Version ;
+    rdfs:range rwo:Version ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:hasRepresentation
+    a owl:ObjectProperty ;
+    rdfs:label "has representation"@en ;
+    rdfs:comment "Relates a Version to one of its Representations (RWP 6.2)."@en ;
+    rdfs:domain rwo:Version ;
+    rdfs:range rwo:Representation ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:hasSchema
     a owl:ObjectProperty ;
     rdfs:label "has schema"@en ;
     rdfs:comment "Relates a Record to the Schema governing its payload structure."@en ;
-    rdfs:domain rw:Record ;
-    rdfs:range rw:Schema ;
+    rdfs:domain rwo:Record ;
+    rdfs:range rwo:Schema ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:hasState
+rwo:hasState
     a owl:ObjectProperty ;
     rdfs:label "has state"@en ;
-    rdfs:comment "Relates a Record to its current RecordState."@en ;
-    rdfs:domain rw:Record ;
-    rdfs:range rw:RecordState ;
+    rdfs:comment "Relates a Record or a Version to its current RecordState. In RWP the state is carried by the Version (RWP 6.7.1)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( rwo:Record rwo:Version ) ] ;
+    rdfs:range rwo:RecordState ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:hasType
+rwo:hasType
     a owl:ObjectProperty ;
     rdfs:label "has type"@en ;
     rdfs:comment "Relates a Record to its RecordType."@en ;
-    rdfs:domain rw:Record ;
-    rdfs:range rw:RecordType ;
+    rdfs:domain rwo:Record ;
+    rdfs:range rwo:RecordType ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:hasIntegrityEvidence
+rwo:hasIntegrityEvidence
     a owl:ObjectProperty ;
     rdfs:label "has integrity evidence"@en ;
     rdfs:comment "Relates a Record to the IntegrityEvidence required by RWP."@en ;
-    rdfs:domain rw:Record ;
-    rdfs:range rw:IntegrityEvidence ;
+    rdfs:domain rwo:Record ;
+    rdfs:range rwo:IntegrityEvidence ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:hasStatus
+    a owl:ObjectProperty ;
+    rdfs:label "has status"@en ;
+    rdfs:comment "The subject (a Record, a Version or a verification method) has the status given by the object from the effective time of the assertion. PROV-O offers no matching predicate (RWP 11.3)."@en ;
+    rdfs:range rwo:Status ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:transit
+    a owl:ObjectProperty ;
+    rdfs:label "transit"@en ;
+    rdfs:comment "The direction of a Record relative to its namespace (metadata.core.transit, RWP 5.1)."@en ;
+    rdfs:domain rwo:Record ;
+    rdfs:range rwo:Transit ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:owner
+    a owl:ObjectProperty ;
+    rdfs:label "owner"@en ;
+    rdfs:comment "The person or organisational unit currently responsible for the Record, identified by an AgentRecord (metadata.governance.owner, RWP 5.2)."@en ;
+    rdfs:domain rwo:Record ;
+    rdfs:range rwo:AgentRecord ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:retentionPolicy
+    a owl:ObjectProperty ;
+    rdfs:label "retention policy"@en ;
+    rdfs:comment "Reference to a retention rule (metadata.governance.retentionPolicy, RWP 5.2)."@en ;
+    rdfs:domain rwo:Record ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+#################################################################
+# Object properties (DID document)
+#################################################################
+
+rwo:recordEndpoint
+    a owl:ObjectProperty ;
+    rdfs:label "record endpoint"@en ;
+    rdfs:comment "URL at which the Record can be retrieved. Together with the Record DID it forms the full URL of the Record. Used in DID documents (RWP 3.1)."@en ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
 #################################################################
 # Datatype properties
 #################################################################
 
-rw:identity
+rwo:identity
     a owl:DatatypeProperty ;
     rdfs:label "identity"@en ;
-    rdfs:comment "The unique identifier of a Record as required by RWP."@en ;
-    rdfs:domain rw:Record ;
+    rdfs:comment "The unique identifier (DID) of a Record as required by RWP."@en ;
+    rdfs:domain rwo:Record ;
     rdfs:range xsd:string ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
 
-rw:version
+rwo:version
     a owl:DatatypeProperty ;
     rdfs:label "version"@en ;
     rdfs:comment "Version identifier of a Record."@en ;
-    rdfs:domain rw:Record ;
+    rdfs:domain rwo:Record ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:recordHash
+    a owl:DatatypeProperty ;
+    rdfs:label "record hash"@en ;
+    rdfs:comment "SHA-256 hash over did, metadata and payload of a Record (RWP 7.2)."@en ;
+    rdfs:domain rwo:Record ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:versionHash
+    a owl:DatatypeProperty ;
+    rdfs:label "version hash"@en ;
+    rdfs:comment "SHA-256 hash identifying a Version (RWP 7.3)."@en ;
+    rdfs:domain rwo:Version ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:contentHash
+    a owl:DatatypeProperty ;
+    rdfs:label "content hash"@en ;
+    rdfs:comment "SHA-256 hash over a Representation, calculated over format, content, primary and role (RWP 7.4)."@en ;
+    rdfs:domain rwo:Representation ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:classification
+    a owl:DatatypeProperty ;
+    rdfs:label "classification"@en ;
+    rdfs:comment "Protection level of a Record per the organisation's internal scheme (metadata.governance.classification, RWP 5.2)."@en ;
+    rdfs:domain rwo:Record ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+#################################################################
+# Datatype properties (DID document)
+#################################################################
+
+rwo:currentVersionHash
+    a owl:DatatypeProperty ;
+    rdfs:label "current version hash"@en ;
+    rdfs:comment "versionHash of the current finalised Record version. Used in DID documents (RWP 3.1)."@en ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
+
+rwo:previousVersionHash
+    a owl:DatatypeProperty ;
+    rdfs:label "previous version hash"@en ;
+    rdfs:comment "versionHash of the preceding DID document version. Used in DID documents (RWP 3.1)."@en ;
     rdfs:range xsd:string ;
     rdfs:isDefinedBy <https://w3id.org/recordweb/ontology> .
